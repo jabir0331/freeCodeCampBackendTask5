@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html>
    <head>
       <title>File Metadata</title>
@@ -17,9 +16,9 @@
           Please Upload a File ...
         </p>
         <div class="view">
-          <h3 id="output"></h3>
-          <form enctype="multipart/form-data" method="POST" action="/api/fileanalyse">
-            <input id="inputfield" type="file" name="upfile">
+          <div id="output"></div>
+          <form enctype="multipart/form-data" method="POST" action="/api/fileanalyse" id="uploadForm">
+            <input id="inputfield" type="file" name="upfile" required>
             <input id="button" type="submit" value="Upload">
           </form>
         </div>
@@ -30,5 +29,38 @@
           <a href="http://www.freecodecamp.com">freeCodeCamp</a>
         </p>
       </div>
+
+      <script>
+        // Handle form submission with AJAX to display results
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+          e.preventDefault();
+          
+          const formData = new FormData(this);
+          const outputDiv = document.getElementById('output');
+          
+          outputDiv.innerHTML = '<p>Uploading...</p>';
+          
+          fetch('/api/fileanalyse', {
+            method: 'POST',
+            body: formData
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.error) {
+              outputDiv.innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+            } else {
+              outputDiv.innerHTML = `
+                <h3>File Information:</h3>
+                <p><strong>Name:</strong> ${data.name}</p>
+                <p><strong>Type:</strong> ${data.type}</p>
+                <p><strong>Size:</strong> ${data.size} bytes</p>
+              `;
+            }
+          })
+          .catch(error => {
+            outputDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+          });
+        });
+      </script>
    </body>
 </html>
